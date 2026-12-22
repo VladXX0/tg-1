@@ -21,7 +21,6 @@ async def edit_message(callback: CallbackQuery, text: str, keyboard=None):
         if "message is not modified" not in error.message:
             raise
 
-
 async def catalog_view():
     categories = await rq.get_categories()
     if not categories:
