@@ -4,7 +4,10 @@ from sqlalchemy import BigInteger, ForeignKey, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-db_path = Path(__file__).resolve().parents[2] / "db.sqlite3"
+data_dir = Path(__file__).resolve().parents[2] / "data"
+data_dir.mkdir(parents=True, exist_ok=True)
+
+db_path = data_dir / "db.sqlite3"
 engine = create_async_engine(f"sqlite+aiosqlite:///{db_path}")
 
 async_session = async_sessionmaker(engine)
@@ -50,7 +53,6 @@ async def async_main():
     async with engine.begin() as conn:
         await conn.exec_driver_sql("BEGIN IMMEDIATE")
         await conn.run_sync(Base.metadata.create_all)
-        # В старой базе в названии колонки пропустили букву t.
         columns = await conn.exec_driver_sql("PRAGMA table_info(basket)")
         names = {column[1] for column in columns}
         if "quanity" in names and "quantity" not in names:
